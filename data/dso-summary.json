@@ -1,0 +1,71 @@
+{
+  "fetched_at": "2026-12-22T07:03:43.730Z",
+  "dso_summary": [
+    {
+      "dso": "Enexis",
+      "substations": 340,
+      "afname_rood": 136,
+      "afname_oranje": 70,
+      "opwek_rood": 135,
+      "wachtrij_afname_verzoeken": 24711,
+      "wachtrij_afname_mw": 10827.2,
+      "wachtrij_invoeding_verzoeken": 13943,
+      "wachtrij_invoeding_mw": 11369.3
+    },
+    {
+      "dso": "Liander",
+      "substations": 483,
+      "afname_rood": 318,
+      "afname_oranje": 54,
+      "opwek_rood": 3,
+      "wachtrij_afname_verzoeken": 15555,
+      "wachtrij_afname_mw": 7013,
+      "wachtrij_invoeding_verzoeken": 8287,
+      "wachtrij_invoeding_mw": 4829.4
+    },
+    {
+      "dso": "Stedin",
+      "substations": 234,
+      "afname_rood": 71,
+      "afname_oranje": 3,
+      "opwek_rood": 19,
+      "wachtrij_afname_verzoeken": 10893,
+      "wachtrij_afname_mw": 1568.5,
+      "wachtrij_invoeding_verzoeken": 887,
+      "wachtrij_invoeding_mw": 378.1
+    },
+    {
+      "dso": "Coteq, Enexis",
+      "substations": 20,
+      "afname_rood": 7,
+      "afname_oranje": 7,
+      "opwek_rood": 5,
+      "wachtrij_afname_verzoeken": 843,
+      "wachtrij_afname_mw": 161.1,
+      "wachtrij_invoeding_verzoeken": 661,
+      "wachtrij_invoeding_mw": 759.8
+    },
+    {
+      "dso": "Enexis, Rendo",
+      "substations": 6,
+      "afname_rood": 3,
+      "afname_oranje": 0,
+      "opwek_rood": 2,
+      "wachtrij_afname_verzoeken": 180,
+      "wachtrij_afname_mw": 118.9,
+      "wachtrij_invoeding_verzoeken": 158,
+      "wachtrij_invoeding_mw": 312.3
+    },
+    {
+      "dso": "Westland",
+      "substations": 3,
+      "afname_rood": 0,
+      "afname_oranje": 0,
+      "opwek_rood": 0,
+      "wachtrij_afname_verzoeken": 0,
+      "wachtrij_afname_mw": 0,
+      "wachtrij_invoeding_verzoeken": 342,
+      "wachtrij_invoeding_mw": 208
+    }
+  ]
+}

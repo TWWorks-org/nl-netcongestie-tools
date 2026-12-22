@@ -1,0 +1,39 @@
+name: Weekly Live NL Netcongestie & EPEX Snapshot
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Every Monday 06:00 UTC (07:00 CET)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-snapshots:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch live Netbeheer Nederland substations & compute diff
+        run: node scripts/fetch-netbeheer-live.mjs
+
+      - name: Run 365-day Dutch EPEX Spot battery arbitrage backtest
+        run: node scripts/backtest-bess-epex.mjs --days 365 --out data/epex-bess-benchmark-latest.json
+
+      - name: Commit updated snapshots if changed
+        run: |
+          git config user.name "TW Works Bot"
+          git config user.email "hello@gridopslag.nl"
+          git add data/
+          if ! git diff --cached --quiet; then
+            git commit -m "Weekly live snapshot: $(date -u +%Y-%m-%d) Netbeheer substations + 365d EPEX benchmark"
+            git push
+          else
+            echo "No data changes this week."
+          fi

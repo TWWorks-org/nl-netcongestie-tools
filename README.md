@@ -1,55 +1,70 @@
 # nl-netcongestie-tools
 
-Open-source, zero-dependency CLI scripts for Dutch commercial battery storage (BESS) & netcongestie analysis:
-
-1. **`parse-netbeheer-csv.mjs`** - Normalize Netbeheer Nederland Capaciteitskaart CSV exports into clean per-DSO / per-region JSON & CSV.
-2. **`calc-eia-kia-2026.mjs`** - Deterministic 2026 RVO EIA (40%, Energielijst codes `251118` and `260101`) + Belastingdienst KIA (28%) + VPB/IB battery subsidy calculator.
-3. **`verify-installers.mjs`** - Live-check Dutch B2B battery installer websites for HTTP status, DNS MX records, and commercial BESS signals (Alfen, Victron, Huawei, AlphaESS, Sigenergy, PGS 37, peak shaving).
+Live open-data pipelines and zero-dependency CLI tools for Dutch commercial battery storage (BESS) & netcongestie analysis. Automatically refreshed every Monday via GitHub Actions.
 
 Maintained by [Gridopslag.nl](https://gridopslag.nl) (TW Works).
 
-## Live hosted versions & open data
+## What this repo gives you (real live data, zero API keys)
 
-- Live Netcongestie Monitor + CSV export: https://gridopslag.nl/netcongestie-monitor
-- Live 2026 EIA & KIA Guide + free iframe embed: https://gridopslag.nl/eia-2026-batterij
-- Verified Dutch B2B Battery Installers Directory: https://gridopslag.nl/installateurs
-- Public JSON API (no auth required): `GET https://gridopslag.nl/api/v1/locations/5611` and `POST https://gridopslag.nl/api/v1/estimate` ([OpenAPI 3.1](https://gridopslag.nl/openapi.json))
+1. **Live Netbeheer Nederland Substation & Waitlist Tracker (`scripts/fetch-netbeheer-live.mjs`)**
+   - Pulls all **1,086 live Dutch substations (voedingsgebieden)** directly from the official Netbeheer Nederland / Esri NL ArcGIS REST FeatureServer (`Capaciteitskaart_elektriciteitsnet_v2_afname`).
+   - Decodes the official congestion status codes (`0` beschikbaar, `1` geel, `2` oranje, `3` rood), exports clean [CSV](data/substations-latest.csv) + [JSON](data/substations-latest.json) + [per-DSO totals](data/dso-summary.json), and maintains a weekly historical diff in [data/changelog.md](data/changelog.md) (tracking which substations flip status or grow their MW waitlist).
+2. **365-Day Dutch Hourly EPEX Spot Battery Backtester (`scripts/backtest-bess-epex.mjs`)**
+   - Fetches **8,759 real hourly Dutch wholesale electricity prices** (excl. BTW) from the live EnergyZero NL API.
+   - Counts exact negative-price hours, computes daily spreads, and simulates realistic 1-cycle/day commercial BESS arbitrage (88% round-trip efficiency, 90% DoD) combined with 2026 RVO EIA (40%, codes `251118`/`260101`) + Belastingdienst KIA (28%).
+   - Outputs [data/epex-bess-benchmark-latest.json](data/epex-bess-benchmark-latest.json).
+3. **Helper utilities**
+   - `scripts/calc-eia-kia-2026.mjs` - Standalone 2026 RVO EIA + KIA fiscal deduction CLI.
+   - `scripts/parse-netbeheer-csv.mjs` - CSV normalizer for manual Capaciteitskaart exports.
+   - `scripts/verify-installers.mjs` - Live HTTP + DNS MX + BESS keyword checker for Dutch installer lists.
 
-## Requirements
+## Latest Live Snapshot (2026-12-22)
 
-- Node.js 18+ (zero external npm dependencies)
+### Dutch DSO Congestion & Waitlists (1,086 substations)
 
-## Usage
+| Netbeheerder (DSO) | Substations | Afname Code Rood | Afname Waitlist Requests | Afname Waitlist (MW) | Teruglevering Waitlist (MW) |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| **Enexis** | 340 | 136 | 24,711 | 10,827.2 MW | 11,369.3 MW |
+| **Liander** | 483 | 318 | 15,555 | 7,013.0 MW | 4,829.4 MW |
+| **Stedin** | 234 | 71 | 10,893 | 1,568.5 MW | 378.1 MW |
+| **Coteq, Enexis** | 20 | 7 | 843 | 161.1 MW | 759.8 MW |
+| **Enexis, Rendo** | 6 | 3 | 180 | 118.9 MW | 312.3 MW |
+| **Westland** | 3 | 0 | 0 | 0.0 MW | 208.0 MW |
 
-### 1. Calculate 2026 EIA (40%) + KIA (28%) tax benefit
+### 365-Day Dutch EPEX Spot Battery Arbitrage (excl. peak shaving / imbalance)
+
+- **Hours analyzed:** 8,759 (365 days)
+- **Negative-price hours (`<= EUR 0/kWh`):** 415
+- **Price range:** EUR -0.4984/kWh to EUR 0.9010/kWh (average EUR 0.1303/kWh)
+- **Average net daily spread (88% RTE):** EUR 0.1381/kWh (**EUR 50.41 / usable kWh / year**)
+
+| System | Usable kWh | Investment (excl. BTW) | Net after 2026 EIA+KIA (19% VPB) | Annual EPEX Arbitrage Only | Simple Payback (EPEX only) |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| **50 kWh** | 45 kWh | EUR 16,500 | EUR 14,368 | EUR 2,268/yr | 6.3 yr |
+| **100 kWh** | 90 kWh | EUR 31,000 | EUR 26,995 | EUR 4,537/yr | 5.9 yr |
+| **250 kWh** | 225 kWh | EUR 65,000 | EUR 56,602 | EUR 11,342/yr | 5.0 yr |
+| **500 kWh** | 450 kWh | EUR 125,000 | EUR 111,686 | EUR 22,685/yr | 4.9 yr |
+
+## Run it yourself (Node.js 18+, zero `npm install`)
 
 ```bash
-# Single investment (EUR 31,000 excl. btw, 19% VPB)
-node scripts/calc-eia-kia-2026.mjs --investment 31000 --vpb 0.19
+# 1. Fetch all 1,086 live Dutch substations + compute weekly waitlist diff
+node scripts/fetch-netbeheer-live.mjs
 
-# Full 50-500 kWh benchmark table
-node scripts/calc-eia-kia-2026.mjs --table
+# 2. Backtest a commercial battery on the last 365 days of real NL EPEX prices
+node scripts/backtest-bess-epex.mjs --days 365
 
-# Machine-readable JSON
-node scripts/calc-eia-kia-2026.mjs --investment 65000 --json
+# 3. Quick 90-day EPEX backtest at 25.8% VPB
+node scripts/backtest-bess-epex.mjs --days 90 --vpb 0.258
 ```
 
-### 2. Normalize Netbeheer Nederland Capaciteitskaart CSV
+## Live hosted tools & API
 
-Export the table from [capaciteitskaart.netbeheernederland.nl](https://capaciteitskaart.netbeheernederland.nl/) or test with the included sample:
-
-```bash
-node scripts/parse-netbeheer-csv.mjs data/sample-netbeheer.csv --format json
-node scripts/parse-netbeheer-csv.mjs data/sample-netbeheer.csv --format csv --out normalized.csv
-```
-
-### 3. Verify Dutch B2B installer websites (live HTTP + MX + BESS signals)
-
-```bash
-# Input CSV columns: company,url
-node scripts/verify-installers.mjs installers.csv --out verified.csv
-```
+- Netcongestie Monitor & CSV: https://gridopslag.nl/netcongestie-monitor
+- 2026 EIA & KIA Guide + free iframe embed: https://gridopslag.nl/eia-2026-batterij
+- Verified Dutch B2B Battery Installers: https://gridopslag.nl/installateurs
+- Public JSON API (no auth): `GET https://gridopslag.nl/api/v1/locations/5611` ([OpenAPI 3.1](https://gridopslag.nl/openapi.json))
 
 ## License
 
-MIT - free to use, fork, and cite. When publishing charts or datasets generated with these tools, please link back to [Gridopslag.nl](https://gridopslag.nl/netcongestie-monitor).
+MIT - free to use, fork, and cite. When publishing charts or articles built on these datasets, please cite [Gridopslag.nl](https://gridopslag.nl/netcongestie-monitor).

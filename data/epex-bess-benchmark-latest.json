@@ -1,0 +1,60 @@
+{
+  "generated_at": "2026-12-22T07:03:45.405Z",
+  "source": "EnergyZero NL Hourly EPEX Spot API (excl. BTW)",
+  "reference_url": "https://gridopslag.nl/eia-2026-batterij",
+  "assumptions": {
+    "round_trip_efficiency": 0.88,
+    "depth_of_discharge": 0.9,
+    "vpb_rate": 0.19,
+    "note": "EPEX day-ahead 1-cycle/day arbitrage only; excludes additional peak-shaving, avoided transport tariff, and TenneT imbalance revenue."
+  },
+  "market_summary": {
+    "days_analyzed": 365,
+    "hours_analyzed": 8759,
+    "negative_price_hours": 415,
+    "avg_price_eur_kwh": 0.1303,
+    "min_price_eur_kwh": -0.4984,
+    "max_price_eur_kwh": 0.901,
+    "profitable_cycle_days": 365,
+    "avg_net_spread_eur_kwh": 0.1381,
+    "annualized_epex_only_eur_per_usable_kwh": 50.41
+  },
+  "systems": [
+    {
+      "kwh": 50,
+      "usable_kwh": 45,
+      "eia_code": "251118",
+      "investment_eur": 16500,
+      "net_investment_after_eia_kia_eur": 14368,
+      "annual_epex_arbitrage_only_eur": 2268,
+      "epex_only_payback_years": 6.3
+    },
+    {
+      "kwh": 100,
+      "usable_kwh": 90,
+      "eia_code": "251118",
+      "investment_eur": 31000,
+      "net_investment_after_eia_kia_eur": 26995,
+      "annual_epex_arbitrage_only_eur": 4537,
+      "epex_only_payback_years": 5.9
+    },
+    {
+      "kwh": 250,
+      "usable_kwh": 225,
+      "eia_code": "251118",
+      "investment_eur": 65000,
+      "net_investment_after_eia_kia_eur": 56602,
+      "annual_epex_arbitrage_only_eur": 11342,
+      "epex_only_payback_years": 5
+    },
+    {
+      "kwh": 500,
+      "usable_kwh": 450,
+      "eia_code": "260101",
+      "investment_eur": 125000,
+      "net_investment_after_eia_kia_eur": 111686,
+      "annual_epex_arbitrage_only_eur": 22685,
+      "epex_only_payback_years": 4.9
+    }
+  ]
+}
