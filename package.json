@@ -1,0 +1,15 @@
+{
+  "name": "nl-netcongestie-tools",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI tools for Dutch netcongestie CSV normalization, 2026 RVO EIA/KIA battery subsidy math, and B2B installer verification.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://gridopslag.nl/netcongestie-monitor",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TWWorks-org/nl-netcongestie-tools.git"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

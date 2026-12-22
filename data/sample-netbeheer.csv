@@ -1,0 +1,7 @@
+slug,name,type,province,pc4_start,pc4_end,dso,afname_status,teruglevering_status,expected_relief_year,data_verified_at
+eindhoven,Eindhoven,municipality,Noord-Brabant,5600,5658,Enexis,rood,rood,2030-2033,2026-12-21
+tilburg,Tilburg,municipality,Noord-Brabant,5000,5049,Enexis,rood,rood,2029-2033,2026-12-21
+breda,Breda,municipality,Noord-Brabant,4800,4839,Enexis,rood,rood,2029-2032,2026-12-21
+rotterdam,Rotterdam,municipality,Zuid-Holland,3000,3089,Stedin,rood,oranje,2029-2032,2026-12-21
+amsterdam,Amsterdam,municipality,Noord-Holland,1011,1109,Liander,rood,rood,2029-2033,2026-12-21
+utrecht-stad,Utrecht,municipality,Utrecht,3500,3585,Stedin,rood,rood,2030-2034,2026-12-21
