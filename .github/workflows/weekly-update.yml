@@ -30,13 +30,16 @@ jobs:
       - name: Run 365-day chronological Dutch EPEX Spot battery arbitrage backtest
         run: node scripts/backtest-bess-epex.mjs --days 365 --out data/epex-bess-benchmark-latest.json
 
+      - name: Run weekly Dutch LFP BESS hardware SKU price monitor (WAP-gated)
+        run: node scripts/monitor-bess-skus.mjs
+
       - name: Commit updated snapshots if changed
         run: |
           git config user.name "TW Works Bot"
           git config user.email "hello@gridopslag.nl"
-          git add data/
+          git add data/ reference/bess-catalog.json
           if ! git diff --cached --quiet; then
-            git commit -m "Weekly live snapshot: $(date -u +%Y-%m-%d) Netbeheer substations + 365d chronological EPEX benchmark"
+            git commit -m "Weekly live snapshot: $(date -u +%Y-%m-%d) Netbeheer substations + 365d EPEX + BESS SKU index"
             git push
           else
             echo "No data changes this week."

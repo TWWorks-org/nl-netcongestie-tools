@@ -11,11 +11,36 @@
     "large_max_per_kwh": 320
   },
   "benchmark_tiers": [
-    { "kwh": 50, "investment_eur": 16500, "eia_code": "251118", "profile": "Klein MKB (3x50A - 3x80A)" },
-    { "kwh": 100, "investment_eur": 31000, "eia_code": "251118", "profile": "Bedrijfshal / 3x80A / licht grootverbruik" },
-    { "kwh": 200, "investment_eur": 54000, "eia_code": "251118", "profile": "Productie / logistiek met laadplein" },
-    { "kwh": 250, "investment_eur": 65000, "eia_code": "251118", "profile": "Grootverbruik / koelhuis / piekafvlakking" },
-    { "kwh": 500, "investment_eur": 125000, "eia_code": "260101", "profile": "Industrieel BESS met marktkoppeling" }
+    {
+      "kwh": 50,
+      "investment_eur": 16500,
+      "eia_code": "251118",
+      "profile": "Klein MKB (3x50A - 3x80A)"
+    },
+    {
+      "kwh": 100,
+      "investment_eur": 31000,
+      "eia_code": "251118",
+      "profile": "Bedrijfshal / 3x80A / licht grootverbruik"
+    },
+    {
+      "kwh": 200,
+      "investment_eur": 54000,
+      "eia_code": "251118",
+      "profile": "Productie / logistiek met laadplein"
+    },
+    {
+      "kwh": 250,
+      "investment_eur": 65000,
+      "eia_code": "251118",
+      "profile": "Grootverbruik / koelhuis / piekafvlakking"
+    },
+    {
+      "kwh": 500,
+      "investment_eur": 125000,
+      "eia_code": "260101",
+      "profile": "Industrieel BESS met marktkoppeling"
+    }
   ],
   "models": [
     {
@@ -122,5 +147,13 @@
       "typical_use": "Koppeling met bestaande SMA PV-installaties op bedrijfspanden",
       "official_url": "https://www.sma-benelux.com/producten/batterij-systemen"
     }
-  ]
+  ],
+  "hardware_sku_index": {
+    "observed_at": "2026-12-22",
+    "observed_skus": 5,
+    "median_eur_per_kwh_excl_btw": 309.53,
+    "min_eur_per_kwh_excl_btw": 229.44,
+    "max_eur_per_kwh_excl_btw": 319.44,
+    "wow_pct": null
+  }
 }

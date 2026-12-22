@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-22",
+  "methodology": "NL HV LFP hardware-only SKU index (excl. 21% BTW, excl. inverter/EMS/installation), extracted from public JSON-LD Product offers.",
+  "summary": {
+    "observed_skus": 5,
+    "tracked_skus": 5,
+    "median_eur_per_kwh_excl_btw": 309.53,
+    "min_eur_per_kwh_excl_btw": 229.44,
+    "max_eur_per_kwh_excl_btw": 319.44,
+    "previous_median_eur_per_kwh_excl_btw": null,
+    "wow_pct": null
+  },
+  "observations": [
+    {
+      "id": "byd-hvm-2208",
+      "brand": "BYD",
+      "model": "Battery-Box HVM+ 22.08 kWh",
+      "kwh": 22.08,
+      "price_raw_eur": 8197.95,
+      "vat_included": true,
+      "price_excl_btw_eur": 6775.17,
+      "eur_per_kwh_excl_btw": 306.85,
+      "url": "https://www.solar-outlet.nl/byd-battery-box-hvm-2208-kwh.html",
+      "observed_at": "2026-12-22"
+    },
+    {
+      "id": "byd-hvm-1932",
+      "brand": "BYD",
+      "model": "Battery-Box HVM+ 19.32 kWh",
+      "kwh": 19.32,
+      "price_raw_eur": 7235.95,
+      "vat_included": true,
+      "price_excl_btw_eur": 5980.12,
+      "eur_per_kwh_excl_btw": 309.53,
+      "url": "https://www.solar-outlet.nl/byd-battery-box-hvm-1932-kwh.html",
+      "observed_at": "2026-12-22"
+    },
+    {
+      "id": "byd-hvm-1656",
+      "brand": "BYD",
+      "model": "Battery-Box HVM+ 16.56 kWh",
+      "kwh": 16.56,
+      "price_raw_eur": 6273.95,
+      "vat_included": true,
+      "price_excl_btw_eur": 5185.08,
+      "eur_per_kwh_excl_btw": 313.11,
+      "url": "https://www.solar-outlet.nl/byd-battery-box-hvm-1656-kwh.html",
+      "observed_at": "2026-12-22"
+    },
+    {
+      "id": "byd-hvb-1180",
+      "brand": "BYD",
+      "model": "Battery-Box HVB 11.8 kWh",
+      "kwh": 11.8,
+      "price_raw_eur": 4560.95,
+      "vat_included": true,
+      "price_excl_btw_eur": 3769.38,
+      "eur_per_kwh_excl_btw": 319.44,
+      "url": "https://www.solar-outlet.nl/byd-battery-box-hvb-118-kwh-hoogspanningsbatterij.html",
+      "observed_at": "2026-12-22"
+    },
+    {
+      "id": "pylontech-force-h2-1421",
+      "brand": "Pylontech",
+      "model": "Force H2 14.21 kWh HV",
+      "kwh": 14.21,
+      "price_raw_eur": 3944.95,
+      "vat_included": true,
+      "price_excl_btw_eur": 3260.29,
+      "eur_per_kwh_excl_btw": 229.44,
+      "url": "https://www.solar-outlet.nl/pylontech-force-h2-1421-kwh-thuisbatterij-hoogspan.html",
+      "observed_at": "2026-12-22"
+    }
+  ],
+  "errors": []
+}
