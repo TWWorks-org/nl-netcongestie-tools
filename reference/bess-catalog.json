@@ -151,9 +151,12 @@
   "hardware_sku_index": {
     "observed_at": "2026-12-22",
     "observed_skus": 5,
+    "history_snapshots_count": 1,
     "median_eur_per_kwh_excl_btw": 309.53,
     "min_eur_per_kwh_excl_btw": 229.44,
     "max_eur_per_kwh_excl_btw": 319.44,
-    "wow_pct": null
+    "wow_pct": 0,
+    "rolling_30d_pct": null,
+    "rolling_90d_pct": null
   }
 }

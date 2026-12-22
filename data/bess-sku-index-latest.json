@@ -2,14 +2,29 @@
   "schema_version": 1,
   "observed_at": "2026-12-22",
   "methodology": "NL HV LFP hardware-only SKU index (excl. 21% BTW, excl. inverter/EMS/installation), extracted from public JSON-LD Product offers.",
+  "history_snapshots_count": 1,
   "summary": {
     "observed_skus": 5,
     "tracked_skus": 5,
     "median_eur_per_kwh_excl_btw": 309.53,
     "min_eur_per_kwh_excl_btw": 229.44,
     "max_eur_per_kwh_excl_btw": 319.44,
-    "previous_median_eur_per_kwh_excl_btw": null,
-    "wow_pct": null
+    "previous_median_eur_per_kwh_excl_btw": 309.53,
+    "wow_pct": 0,
+    "rolling_30d": {
+      "has_baseline": false,
+      "baseline_date": null,
+      "baseline_median_eur_per_kwh_excl_btw": null,
+      "delta_eur_per_kwh": null,
+      "delta_pct": null
+    },
+    "rolling_90d": {
+      "has_baseline": false,
+      "baseline_date": null,
+      "baseline_median_eur_per_kwh_excl_btw": null,
+      "delta_eur_per_kwh": null,
+      "delta_pct": null
+    }
   },
   "observations": [
     {

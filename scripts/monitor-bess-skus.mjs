@@ -16,6 +16,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/i, '$1')), '..');
 const OUT_INDEX_PATH = path.join(ROOT, 'data', 'bess-sku-index-latest.json');
+const HISTORY_DIR = path.join(ROOT, 'data', 'bess-sku-history');
 const CATALOG_PATH = path.join(ROOT, 'reference', 'bess-catalog.json');
 
 const FORCE = process.argv.includes('--force');
@@ -109,6 +110,54 @@ function median(values) {
   return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
 }
 
+function loadHistorySnapshots() {
+  if (!fs.existsSync(HISTORY_DIR)) return [];
+  return fs
+    .readdirSync(HISTORY_DIR)
+    .filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))
+    .sort()
+    .map((f) => {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(path.join(HISTORY_DIR, f), 'utf8'));
+        const med = parsed?.summary?.median_eur_per_kwh_excl_btw;
+        if (typeof med === 'number' && med > 0) {
+          return { date: f.slice(0, 10), median: med };
+        }
+      } catch {
+        // Ignore corrupted history file.
+      }
+      return null;
+    })
+    .filter(Boolean);
+}
+
+function computeRollingDelta(history, currentDate, currentMedian, minDaysBack) {
+  const currentMs = Date.parse(`${currentDate}T00:00:00Z`);
+  const eligible = history.filter((h) => {
+    const diffDays = (currentMs - Date.parse(`${h.date}T00:00:00Z`)) / 86400000;
+    return diffDays >= minDaysBack;
+  });
+  if (eligible.length === 0) {
+    return {
+      has_baseline: false,
+      baseline_date: null,
+      baseline_median_eur_per_kwh_excl_btw: null,
+      delta_eur_per_kwh: null,
+      delta_pct: null,
+    };
+  }
+  const base = eligible[eligible.length - 1];
+  const deltaEur = Number((currentMedian - base.median).toFixed(2));
+  const deltaPct = Number((((currentMedian - base.median) / base.median) * 100).toFixed(2));
+  return {
+    has_baseline: true,
+    baseline_date: base.date,
+    baseline_median_eur_per_kwh_excl_btw: base.median,
+    delta_eur_per_kwh: deltaEur,
+    delta_pct: deltaPct,
+  };
+}
+
 async function main() {
   const observedAt = new Date().toISOString().slice(0, 10);
   const observations = [];
@@ -188,10 +237,15 @@ async function main() {
     }
   }
 
+  const priorHistory = loadHistorySnapshots().filter((h) => h.date !== observedAt);
+  const rolling30d = computeRollingDelta(priorHistory, observedAt, medianPerKwh, 25);
+  const rolling90d = computeRollingDelta(priorHistory, observedAt, medianPerKwh, 80);
+
   const snapshot = {
     schema_version: 1,
     observed_at: observedAt,
     methodology: 'NL HV LFP hardware-only SKU index (excl. 21% BTW, excl. inverter/EMS/installation), extracted from public JSON-LD Product offers.',
+    history_snapshots_count: priorHistory.length + 1,
     summary: {
       observed_skus: observations.length,
       tracked_skus: TRACKED_SKUS.length,
@@ -200,12 +254,15 @@ async function main() {
       max_eur_per_kwh_excl_btw: maxPerKwh,
       previous_median_eur_per_kwh_excl_btw: previousMedian,
       wow_pct: wowPct,
+      rolling_30d: rolling30d,
+      rolling_90d: rolling90d,
     },
     observations,
     errors,
   };
 
   atomicWrite(OUT_INDEX_PATH, `${JSON.stringify(snapshot, null, 2)}\n`);
+  atomicWrite(path.join(HISTORY_DIR, `${observedAt}.json`), `${JSON.stringify(snapshot, null, 2)}\n`);
 
   if (fs.existsSync(CATALOG_PATH)) {
     const catalog = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf8'));
@@ -213,15 +270,18 @@ async function main() {
     catalog.hardware_sku_index = {
       observed_at: observedAt,
       observed_skus: observations.length,
+      history_snapshots_count: priorHistory.length + 1,
       median_eur_per_kwh_excl_btw: medianPerKwh,
       min_eur_per_kwh_excl_btw: minPerKwh,
       max_eur_per_kwh_excl_btw: maxPerKwh,
       wow_pct: wowPct,
+      rolling_30d_pct: rolling30d.delta_pct,
+      rolling_90d_pct: rolling90d.delta_pct,
     };
     atomicWrite(CATALOG_PATH, `${JSON.stringify(catalog, null, 2)}\n`);
   }
 
-  console.log(`OK: ${observations.length}/${TRACKED_SKUS.length} SKUs observed | median EUR ${medianPerKwh}/kWh excl. btw (min ${minPerKwh}, max ${maxPerKwh})`);
+  console.log(`OK: ${observations.length}/${TRACKED_SKUS.length} SKUs observed | median EUR ${medianPerKwh}/kWh excl. btw (min ${minPerKwh}, max ${maxPerKwh}) | archived ${priorHistory.length + 1} snapshot(s)`);
 }
 
 main();
