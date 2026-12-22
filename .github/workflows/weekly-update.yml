@@ -20,10 +20,14 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Fetch live Netbeheer Nederland substations & compute diff
+      - name: Ping Healthchecks start (optional)
+        if: ${{ secrets.HEALTHCHECKS_PING_URL != '' }}
+        run: curl -fsS -m 10 --retry 3 "${{ secrets.HEALTHCHECKS_PING_URL }}/start" > /dev/null || true
+
+      - name: Fetch live Netbeheer Nederland substations, SCD Type 2 archive & delta
         run: node scripts/fetch-netbeheer-live.mjs
 
-      - name: Run 365-day Dutch EPEX Spot battery arbitrage backtest
+      - name: Run 365-day chronological Dutch EPEX Spot battery arbitrage backtest
         run: node scripts/backtest-bess-epex.mjs --days 365 --out data/epex-bess-benchmark-latest.json
 
       - name: Commit updated snapshots if changed
@@ -32,8 +36,16 @@ jobs:
           git config user.email "hello@gridopslag.nl"
           git add data/
           if ! git diff --cached --quiet; then
-            git commit -m "Weekly live snapshot: $(date -u +%Y-%m-%d) Netbeheer substations + 365d EPEX benchmark"
+            git commit -m "Weekly live snapshot: $(date -u +%Y-%m-%d) Netbeheer substations + 365d chronological EPEX benchmark"
             git push
           else
             echo "No data changes this week."
           fi
+
+      - name: Ping Healthchecks success (optional)
+        if: ${{ success() && secrets.HEALTHCHECKS_PING_URL != '' }}
+        run: curl -fsS -m 10 --retry 3 "${{ secrets.HEALTHCHECKS_PING_URL }}" > /dev/null
+
+      - name: Ping Healthchecks failure (optional)
+        if: ${{ failure() && secrets.HEALTHCHECKS_PING_URL != '' }}
+        run: curl -fsS -m 10 --retry 3 "${{ secrets.HEALTHCHECKS_PING_URL }}/fail" > /dev/null || true

@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "verified_at": "2026-12-22",
+  "valid_until": "2027-03-31",
+  "review_cadence": "quarterly",
+  "source_note": "Indicatieve Nederlandse B2B turnkey-bandbreedtes excl. btw (hardware + omvormer/EMS + standaard installatie, excl. zware civiele/trafo-aanpassing).",
+  "pricing_benchmarks": {
+    "small_min_per_kwh": 260,
+    "small_max_per_kwh": 400,
+    "large_min_per_kwh": 180,
+    "large_max_per_kwh": 320
+  },
+  "benchmark_tiers": [
+    { "kwh": 50, "investment_eur": 16500, "eia_code": "251118", "profile": "Klein MKB (3x50A - 3x80A)" },
+    { "kwh": 100, "investment_eur": 31000, "eia_code": "251118", "profile": "Bedrijfshal / 3x80A / licht grootverbruik" },
+    { "kwh": 200, "investment_eur": 54000, "eia_code": "251118", "profile": "Productie / logistiek met laadplein" },
+    { "kwh": 250, "investment_eur": 65000, "eia_code": "251118", "profile": "Grootverbruik / koelhuis / piekafvlakking" },
+    { "kwh": 500, "investment_eur": 125000, "eia_code": "260101", "profile": "Industrieel BESS met marktkoppeling" }
+  ],
+  "models": [
+    {
+      "id": "alfen-thebattery-elements",
+      "brand": "Alfen",
+      "model": "TheBattery Elements",
+      "segment": "200-500+ kWh",
+      "capacity_kwh": "200 - 1000+",
+      "power_kw": "100 - 500+",
+      "chemistry": "LFP",
+      "cooling": "Vloeistofgekoeld / buitenopstelling",
+      "pgs37_ready": true,
+      "typical_use": "Industrie, logistiek en laadpleinen (NL fabrikant)",
+      "official_url": "https://alfen.com/en-gb/energy-storage-systems"
+    },
+    {
+      "id": "huawei-luna2000-215",
+      "brand": "Huawei",
+      "model": "LUNA2000-215-2S10",
+      "segment": "100-500 kWh",
+      "capacity_kwh": "215 (modulair schaalbaar)",
+      "power_kw": "108",
+      "chemistry": "LFP",
+      "cooling": "Hybride vloeistof/lucht",
+      "pgs37_ready": true,
+      "typical_use": "MKB en grootverbruik met zonnedak + piekafvlakking",
+      "official_url": "https://solar.huawei.com/nl/professionals/commercial-and-industrial"
+    },
+    {
+      "id": "sungrow-powerstack-st225cp",
+      "brand": "Sungrow",
+      "model": "PowerStack ST225CP / ST255CS",
+      "segment": "200-500 kWh",
+      "capacity_kwh": "225 - 257 (parallel schaalbaar)",
+      "power_kw": "110 - 125",
+      "chemistry": "LFP",
+      "cooling": "Vloeistofgekoeld (IP55)",
+      "pgs37_ready": true,
+      "typical_use": "Buitenopstelling bij bedrijfshallen en koelhuizen",
+      "official_url": "https://en.sungrowpower.com/productDetail/4998"
+    },
+    {
+      "id": "byd-chess-plus",
+      "brand": "BYD",
+      "model": "CHESS Plus / Battery-Box Commercial",
+      "segment": "100-500 kWh",
+      "capacity_kwh": "100 - 500+",
+      "power_kw": "50 - 250",
+      "chemistry": "LFP",
+      "cooling": "Lucht/vloeistof (buitenkast)",
+      "pgs37_ready": true,
+      "typical_use": "Breed inzetbaar C&I systeem voor piekshaving en handel",
+      "official_url": "https://www.bydenergy.com/"
+    },
+    {
+      "id": "sigenergy-sigenstack",
+      "brand": "Sigenergy",
+      "model": "SigenStack C&I",
+      "segment": "50-250 kWh",
+      "capacity_kwh": "48 - 253 (12 kWh modules)",
+      "power_kw": "50 - 125",
+      "chemistry": "LFP",
+      "cooling": "Luchtgekoeld (IP66 buitenopstelling)",
+      "pgs37_ready": true,
+      "typical_use": "Snel te plaatsen MKB-opslag zonder zware fundering",
+      "official_url": "https://www.sigenergy.com/en/products/sigenstack"
+    },
+    {
+      "id": "alphaess-storion-lc",
+      "brand": "AlphaESS",
+      "model": "STORION-LC / T100-B200",
+      "segment": "100-250 kWh",
+      "capacity_kwh": "100 - 241",
+      "power_kw": "50 - 120",
+      "chemistry": "LFP",
+      "cooling": "Vloeistofgekoeld (buitenkast)",
+      "pgs37_ready": true,
+      "typical_use": "Agrarisch MKB, werkplaatsen en zelfconsumptie",
+      "official_url": "https://www.alphaess.com/commercial-industrial-ess"
+    },
+    {
+      "id": "victron-ci-rack",
+      "brand": "Victron Energy",
+      "model": "Quattro / MultiPlus-II + LFP Rack",
+      "segment": "50-150 kWh",
+      "capacity_kwh": "45 - 150 (maatwerk)",
+      "power_kw": "30 - 90",
+      "chemistry": "LFP",
+      "cooling": "Binnenopstelling (geconditioneerd)",
+      "pgs37_ready": true,
+      "typical_use": "Off-grid, noodstroom (UPS) en flexibel MKB-maatwerk (NL merk)",
+      "official_url": "https://www.victronenergy.nl/markets/energy-storage-systems"
+    },
+    {
+      "id": "sma-commercial-storage",
+      "brand": "SMA",
+      "model": "SMA Commercial Storage Solution",
+      "segment": "50-250 kWh",
+      "capacity_kwh": "60 - 240+",
+      "power_kw": "50 - 150",
+      "chemistry": "LFP",
+      "cooling": "Binnen/buiten modulair",
+      "pgs37_ready": true,
+      "typical_use": "Koppeling met bestaande SMA PV-installaties op bedrijfspanden",
+      "official_url": "https://www.sma-benelux.com/producten/batterij-systemen"
+    }
+  ]
+}

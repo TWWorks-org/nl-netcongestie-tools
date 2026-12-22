@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-22",
+  "source_note": "RVO Energielijst (EIA) en Belastingdienst (KIA). Jaarlijkse update verplicht voor 1 januari.",
+  "years": {
+    "2026": {
+      "year": 2026,
+      "status": "verified",
+      "valid_from": "2026-01-01",
+      "valid_to": "2026-12-31",
+      "eia_rate": 0.40,
+      "eia_min_investment_eur": 2500,
+      "eia_min_kwh": 15,
+      "eia_min_kw": 5,
+      "eia_codes": {
+        "251118": "Stationaire accu gekoppeld aan eigen duurzame opwek (>= 5 kW vermogen, >= 15 kWh capaciteit, >= 15 kW opwek op dezelfde aansluiting)",
+        "260101": "Stationaire accu met softwarekoppeling aan elektrische deelmarkt (>= 5 kW vermogen, >= 15 kWh capaciteit)"
+      },
+      "vpb_low_rate": 0.19,
+      "kia_brackets": [
+        { "max": 2900, "type": "fixed", "amount": 0 },
+        { "max": 71683, "type": "percent", "rate": 0.28 },
+        { "max": 132746, "type": "fixed", "amount": 20072 },
+        { "max": 398236, "type": "taper", "base": 20072, "threshold": 132746, "rate": 0.0756 },
+        { "max": null, "type": "fixed", "amount": 0 }
+      ]
+    },
+    "2027": {
+      "year": 2027,
+      "status": "provisional",
+      "status_note": "Voorlopige 2027-waarden (Belastingplan 2027 voorstel EIA 45,5%; KIA-schijven op basis van 2026 tot definitieve publicatie RVO Energielijst 2027 en Belastingdienst).",
+      "valid_from": "2027-01-01",
+      "valid_to": "2027-12-31",
+      "eia_rate": 0.455,
+      "eia_min_investment_eur": 2500,
+      "eia_min_kwh": 15,
+      "eia_min_kw": 5,
+      "eia_codes": {
+        "251118": "Stationaire accu gekoppeld aan eigen duurzame opwek (>= 5 kW vermogen, >= 15 kWh capaciteit, >= 15 kW opwek op dezelfde aansluiting)",
+        "260101": "Stationaire accu met softwarekoppeling aan elektrische deelmarkt (>= 5 kW vermogen, >= 15 kWh capaciteit)"
+      },
+      "vpb_low_rate": 0.19,
+      "kia_brackets": [
+        { "max": 2900, "type": "fixed", "amount": 0 },
+        { "max": 71683, "type": "percent", "rate": 0.28 },
+        { "max": 132746, "type": "fixed", "amount": 20072 },
+        { "max": 398236, "type": "taper", "base": 20072, "threshold": 132746, "rate": 0.0756 },
+        { "max": null, "type": "fixed", "amount": 0 }
+      ]
+    }
+  }
+}

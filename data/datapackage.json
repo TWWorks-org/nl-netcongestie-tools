@@ -1,0 +1,126 @@
+{
+  "profile": "tabular-data-package",
+  "name": "nl-netcongestie-open-data",
+  "title": "Netherlands Grid Congestion & BESS Arbitrage Open Dataset (Gridopslag.nl)",
+  "description": "Weekly deduplicated regional DSO substation waitlists from Netbeheer Nederland Capaciteitskaart (excl. TenneT HS) plus 365-day chronological NL EPEX Spot BESS backtest.",
+  "version": "2026-12-22",
+  "created": "2026-12-22T11:49:00.369Z",
+  "homepage": "https://gridopslag.nl/netcongestie-monitor",
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0 International",
+      "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "contributors": [
+    {
+      "title": "Gridopslag.nl (TW Works)",
+      "path": "https://gridopslag.nl",
+      "role": "publisher"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Netbeheer Nederland Capaciteitskaart (Esri NL ArcGIS FeatureServer v2)",
+      "path": "https://services.arcgis.com/nSZVuSZjHpEZZbRo/arcgis/rest/services/Capaciteitskaart_elektriciteitsnet_v2_afname/FeatureServer/0/query"
+    },
+    {
+      "title": "EnergyZero NL Hourly EPEX Spot API (excl. BTW)",
+      "path": "https://api.energyzero.nl/v1/energyprices"
+    }
+  ],
+  "resources": [
+    {
+      "name": "substations-latest",
+      "path": "substations-latest.csv",
+      "profile": "tabular-data-resource",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "title": "Deduplicated Dutch Regional Substations (567 rows)",
+      "schema": {
+        "primaryKey": [
+          "dso",
+          "voedingsgebied_id"
+        ],
+        "fields": [
+          {
+            "name": "voedingsgebied_id",
+            "type": "string",
+            "description": "Official Netbeheer voedingsgebied identifier"
+          },
+          {
+            "name": "voedingsgebied_naam",
+            "type": "string",
+            "description": "Substation / service area name"
+          },
+          {
+            "name": "dso",
+            "type": "string",
+            "description": "Regional distribution system operator (Enexis, Liander, Stedin, etc.)"
+          },
+          {
+            "name": "afname_status",
+            "type": "string",
+            "constraints": {
+              "enum": [
+                "beschikbaar",
+                "geel",
+                "oranje",
+                "rood",
+                "onbekend"
+              ]
+            }
+          },
+          {
+            "name": "opwek_status",
+            "type": "string",
+            "constraints": {
+              "enum": [
+                "beschikbaar",
+                "geel",
+                "oranje",
+                "rood",
+                "onbekend"
+              ]
+            }
+          },
+          {
+            "name": "wachtrij_afname_verzoeken",
+            "type": "integer",
+            "description": "Unique commercial demand waitlist requests"
+          },
+          {
+            "name": "wachtrij_afname_mw",
+            "type": "number",
+            "description": "Commercial demand waitlist capacity in MW"
+          },
+          {
+            "name": "wachtrij_invoeding_verzoeken",
+            "type": "integer",
+            "description": "Unique generation feed-in waitlist requests"
+          },
+          {
+            "name": "wachtrij_invoeding_mw",
+            "type": "number",
+            "description": "Generation feed-in waitlist capacity in MW"
+          }
+        ]
+      }
+    },
+    {
+      "name": "delta-latest",
+      "path": "delta-latest.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "title": "Weekly and 30-Day Rolling Grid Congestion Delta"
+    },
+    {
+      "name": "epex-bess-benchmark-latest",
+      "path": "epex-bess-benchmark-latest.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "title": "365-Day Chronological NL EPEX Spot BESS Arbitrage Benchmark"
+    }
+  ]
+}

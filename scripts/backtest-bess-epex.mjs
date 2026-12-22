@@ -2,8 +2,8 @@
 /**
  * Real Dutch Hourly EPEX Spot Battery Arbitrage & Negative-Price Backtester.
  * Fetches live hourly NL wholesale electricity prices (excl. BTW) from EnergyZero API
- * and simulates realistic 1-cycle/day commercial BESS arbitrage (50 / 100 / 250 / 500 kWh)
- * combined with 2026 RVO EIA (40%) + Belastingdienst KIA (28%) tax deductions.
+ * and simulates strict chronological 1-cycle/day commercial BESS arbitrage (0.5C: 2h charge
+ * strictly BEFORE 2h discharge, zero look-ahead bias) combined with versioned RVO EIA + KIA rules.
  *
  * Usage:
  *   node scripts/backtest-bess-epex.mjs --days 90
@@ -18,16 +18,42 @@ import path from 'node:path';
 const ROUND_TRIP_EFFICIENCY = 0.88; // LFP commercial BESS incl. inverter losses
 const DEPTH_OF_DISCHARGE = 0.90; // Usable window per cycle (5% - 95% SoC)
 
+function atomicWrite(filePath, content) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const tmpPath = `${filePath}.${process.pid}.tmp`;
+  fs.writeFileSync(tmpPath, content, 'utf8');
+  fs.renameSync(tmpPath, filePath);
+}
+
 function parseArg(flag, fallback = null) {
   const idx = process.argv.indexOf(flag);
   return idx !== -1 && process.argv[idx + 1] ? process.argv[idx + 1] : fallback;
 }
 
-function calculateKia2026(investmentEur) {
-  if (investmentEur <= 2900 || investmentEur > 398236) return 0;
-  if (investmentEur <= 71683) return Math.round(investmentEur * 0.28);
-  if (investmentEur <= 132746) return 20072;
-  return Math.max(0, Math.round(20072 - (investmentEur - 132746) * 0.0756));
+function loadFiscalRule(targetYear) {
+  const rulesPath = path.resolve('reference/fiscal-rules.json');
+  const rules = JSON.parse(fs.readFileSync(rulesPath, 'utf8'));
+  const rule = rules.years?.[String(targetYear)] ?? rules.years?.['2026'];
+  if (!rule) throw new Error(`Missing fiscal rules for year ${targetYear} in reference/fiscal-rules.json`);
+  return rule;
+}
+
+function loadCatalog() {
+  const catalogPath = path.resolve('reference/bess-catalog.json');
+  return JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+}
+
+function calculateKia(investmentEur, brackets) {
+  for (const b of brackets) {
+    if (b.max === null || investmentEur <= b.max) {
+      if (b.type === 'fixed') return Math.round(b.amount);
+      if (b.type === 'percent') return Math.round(investmentEur * b.rate);
+      if (b.type === 'taper') {
+        return Math.max(0, Math.round(b.base - (investmentEur - b.threshold) * b.rate));
+      }
+    }
+  }
+  return 0;
 }
 
 async function fetchHourlyPricesChunk(fromIso, tillIso) {
@@ -39,7 +65,7 @@ async function fetchHourlyPricesChunk(fromIso, tillIso) {
   url.searchParams.set('inclBtw', 'false');
 
   const res = await fetch(url.toString(), {
-    headers: { 'User-Agent': 'nl-netcongestie-tools/2.0 (+https://gridopslag.nl/eia-2026-batterij)' },
+    headers: { 'User-Agent': 'nl-netcongestie-tools/2.1 (+https://gridopslag.nl/eia-2026-batterij)' },
   });
   if (!res.ok) {
     throw new Error(`EnergyZero HTTP ${res.status} for ${fromIso}..${tillIso}`);
@@ -54,7 +80,6 @@ async function fetchHourlyPrices(totalDays) {
   const start = new Date(end.getTime() - (totalDays - 1) * 86400_000);
   start.setUTCHours(0, 0, 0, 0);
 
-  // EnergyZero handles ~30-day chunks reliably
   const chunkDays = 30;
   const all = [];
   let cursor = new Date(start);
@@ -66,7 +91,6 @@ async function fetchHourlyPrices(totalDays) {
     cursor = new Date(chunkEnd.getTime() + 1);
   }
 
-  // Deduplicate by readingDate
   const seen = new Map();
   for (const p of all) {
     if (p.readingDate && typeof p.price === 'number') {
@@ -78,8 +102,7 @@ async function fetchHourlyPrices(totalDays) {
     .map(([readingDate, price]) => ({ readingDate, price }));
 }
 
-function simulateDailyArbitrage(hourlyPrices) {
-  // Group by YYYY-MM-DD
+function simulateChronologicalArbitrage(hourlyPrices) {
   const byDay = new Map();
   for (const p of hourlyPrices) {
     const day = p.readingDate.slice(0, 10);
@@ -87,8 +110,6 @@ function simulateDailyArbitrage(hourlyPrices) {
     byDay.get(day).push(p.price);
   }
 
-  let totalSpreadPerKwh = 0;
-  let totalProfitableDays = 0;
   let negativeHours = 0;
   let minPrice = Infinity;
   let maxPrice = -Infinity;
@@ -101,28 +122,69 @@ function simulateDailyArbitrage(hourlyPrices) {
     sumPrice += p.price;
   }
 
-  // Realistic 0.5C battery (2 hours charge, 2 hours discharge per day)
+  // Strict chronological intra-day 1-cycle/day (0.5C: 2h charge strictly BEFORE 2h discharge)
+  let totalSpreadPerKwh = 0;
+  let totalProfitableDays = 0;
   const dailySpreads = [];
+
   for (const [, prices] of byDay) {
     if (prices.length < 20) continue;
-    const sorted = [...prices].sort((a, b) => a - b);
-    const avgCharge2h = (sorted[0] + sorted[1]) / 2;
-    const avgDischarge2h = (sorted[sorted.length - 1] + sorted[sorted.length - 2]) / 2;
+    let bestSpread = 0;
+    for (let split = 2; split <= prices.length - 2; split++) {
+      const before = prices.slice(0, split).sort((a, b) => a - b);
+      const after = prices.slice(split).sort((a, b) => b - a);
+      const avgCharge2h = (before[0] + before[1]) / 2;
+      const avgDischarge2h = (after[0] + after[1]) / 2;
+      const netSpread = avgDischarge2h - avgCharge2h / ROUND_TRIP_EFFICIENCY;
+      if (netSpread > bestSpread) bestSpread = netSpread;
+    }
 
-    // Net EUR per usable kWh discharged after round-trip efficiency
-    const netSpread = avgDischarge2h - avgCharge2h / ROUND_TRIP_EFFICIENCY;
-    if (netSpread > 0.01) {
-      totalSpreadPerKwh += netSpread;
+    if (bestSpread > 0.01) {
+      totalSpreadPerKwh += bestSpread;
       totalProfitableDays += 1;
-      dailySpreads.push(netSpread);
+      dailySpreads.push(bestSpread);
     }
   }
 
+  // Continuous 365-day physical SoC DP (0.5C, multi-cycle reference upper bound)
+  let dp = [0, -1e9, -1e9];
+  let dpCycles = [0, 0, 0];
+  for (const h of hourlyPrices) {
+    const next = [-1e9, -1e9, -1e9];
+    const nextCyc = [0, 0, 0];
+    for (let s = 0; s <= 2; s++) {
+      if (dp[s] < -1e8) continue;
+      if (dp[s] > next[s]) {
+        next[s] = dp[s];
+        nextCyc[s] = dpCycles[s];
+      }
+      if (s < 2) {
+        const val = dp[s] - (0.5 * h.price) / ROUND_TRIP_EFFICIENCY;
+        if (val > next[s + 1]) {
+          next[s + 1] = val;
+          nextCyc[s + 1] = dpCycles[s];
+        }
+      }
+      if (s > 0) {
+        const val = dp[s] + 0.5 * h.price;
+        if (val > next[s - 1]) {
+          next[s - 1] = val;
+          nextCyc[s - 1] = dpCycles[s] + 0.5;
+        }
+      }
+    }
+    dp = next;
+    dpCycles = nextCyc;
+  }
+  let bestState = 0;
+  for (let s = 1; s <= 2; s++) if (dp[s] > dp[bestState]) bestState = s;
+
   const daysAnalyzed = byDay.size;
-  const annualizedRevenuePerUsableKwh =
-    daysAnalyzed > 0 ? (totalSpreadPerKwh / daysAnalyzed) * 365 : 0;
+  const annualizedRevenuePerUsableKwh = daysAnalyzed > 0 ? (totalSpreadPerKwh / daysAnalyzed) * 365 : 0;
+  const annualizedMultiCycle = daysAnalyzed > 0 ? (dp[bestState] / daysAnalyzed) * 365 : 0;
 
   return {
+    methodology: 'chronological_intraday_1cycle_0.5C',
     days_analyzed: daysAnalyzed,
     hours_analyzed: hourlyPrices.length,
     negative_price_hours: negativeHours,
@@ -134,51 +196,64 @@ function simulateDailyArbitrage(hourlyPrices) {
       (dailySpreads.reduce((a, b) => a + b, 0) / Math.max(1, dailySpreads.length)).toFixed(4)
     ),
     annualized_epex_only_eur_per_usable_kwh: Number(annualizedRevenuePerUsableKwh.toFixed(2)),
+    multi_cycle_soc_upper_bound_eur_per_usable_kwh: Number(annualizedMultiCycle.toFixed(2)),
+    multi_cycle_equivalent_full_cycles: Number(dpCycles[bestState].toFixed(1)),
   };
 }
 
 const days = Math.max(7, Math.min(365, Number(parseArg('--days', '90'))));
-const vpbRate = Number(parseArg('--vpb', '0.19'));
+const currentYear = new Date().getUTCFullYear();
+const fiscalRule = loadFiscalRule(currentYear);
+const catalog = loadCatalog();
+const vpbRate = Number(parseArg('--vpb', String(fiscalRule.vpb_low_rate ?? 0.19)));
 const outPath = parseArg('--out', null);
 
 console.log(`Fetching last ${days} days of real Dutch hourly EPEX Spot prices (excl. BTW)...`);
 const hourly = await fetchHourlyPrices(days);
-const market = simulateDailyArbitrage(hourly);
 
-const systems = [
-  { kwh: 50, investment_eur: 16500, eia_code: '251118' },
-  { kwh: 100, investment_eur: 31000, eia_code: '251118' },
-  { kwh: 250, investment_eur: 65000, eia_code: '251118' },
-  { kwh: 500, investment_eur: 125000, eia_code: '260101' },
-].map((sys) => {
-  const usableKwh = sys.kwh * DEPTH_OF_DISCHARGE;
-  const eia = Math.round(sys.investment_eur * 0.40);
-  const kia = calculateKia2026(sys.investment_eur);
-  const netTaxBenefit = Math.round((eia + kia) * vpbRate);
-  const netInvestment = sys.investment_eur - netTaxBenefit;
-  const annualEpexArbitrage = Math.round(usableKwh * market.annualized_epex_only_eur_per_usable_kwh);
-  const simplePaybackYears =
-    annualEpexArbitrage > 0 ? Number((netInvestment / annualEpexArbitrage).toFixed(1)) : null;
+// Data Contract check
+const minRequiredHours = Math.floor(days * 23);
+if (hourly.length < minRequiredHours) {
+  throw new Error(`Data Contract violation: expected >=${minRequiredHours} hourly EPEX rows for ${days} days, got ${hourly.length}`);
+}
 
-  return {
-    kwh: sys.kwh,
-    usable_kwh: usableKwh,
-    eia_code: sys.eia_code,
-    investment_eur: sys.investment_eur,
-    net_investment_after_eia_kia_eur: netInvestment,
-    annual_epex_arbitrage_only_eur: annualEpexArbitrage,
-    epex_only_payback_years: simplePaybackYears,
-  };
-});
+const market = simulateChronologicalArbitrage(hourly);
+
+const systems = (catalog.benchmark_tiers ?? [])
+  .filter((t) => [50, 100, 250, 500].includes(t.kwh))
+  .map((sys) => {
+    const usableKwh = sys.kwh * DEPTH_OF_DISCHARGE;
+    const eia = Math.round(sys.investment_eur * fiscalRule.eia_rate);
+    const kia = calculateKia(sys.investment_eur, fiscalRule.kia_brackets);
+    const netTaxBenefit = Math.round((eia + kia) * vpbRate);
+    const netInvestment = sys.investment_eur - netTaxBenefit;
+    const annualEpexArbitrage = Math.round(usableKwh * market.annualized_epex_only_eur_per_usable_kwh);
+    const simplePaybackYears =
+      annualEpexArbitrage > 0 ? Number((netInvestment / annualEpexArbitrage).toFixed(1)) : null;
+
+    return {
+      kwh: sys.kwh,
+      usable_kwh: usableKwh,
+      eia_code: sys.eia_code,
+      investment_eur: sys.investment_eur,
+      net_investment_after_eia_kia_eur: netInvestment,
+      annual_epex_arbitrage_only_eur: annualEpexArbitrage,
+      epex_only_payback_years: simplePaybackYears,
+    };
+  });
 
 const payload = {
   generated_at: new Date().toISOString(),
+  fiscal_year: fiscalRule.year,
+  fiscal_status: fiscalRule.status,
   source: 'EnergyZero NL Hourly EPEX Spot API (excl. BTW)',
   reference_url: 'https://gridopslag.nl/eia-2026-batterij',
   assumptions: {
+    methodology: 'Strict chronological intra-day 1-cycle/day (0.5C: 2h charge strictly before 2h discharge, zero look-ahead bias)',
     round_trip_efficiency: ROUND_TRIP_EFFICIENCY,
     depth_of_discharge: DEPTH_OF_DISCHARGE,
     vpb_rate: vpbRate,
+    eia_rate: fiscalRule.eia_rate,
     note: 'EPEX day-ahead 1-cycle/day arbitrage only; excludes additional peak-shaving, avoided transport tariff, and TenneT imbalance revenue.',
   },
   market_summary: market,
@@ -186,12 +261,11 @@ const payload = {
 };
 
 if (outPath) {
-  fs.mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
-  fs.writeFileSync(path.resolve(outPath), JSON.stringify(payload, null, 2) + '\n', 'utf8');
+  atomicWrite(path.resolve(outPath), JSON.stringify(payload, null, 2) + '\n');
   console.log(`Saved benchmark JSON to ${outPath}`);
 }
 
-console.log('\nMarket summary (real NL hourly EPEX Spot):');
+console.log('\nMarket summary (chronological NL hourly EPEX Spot):');
 console.log(market);
 console.log('\nSimulated EPEX-only battery performance (excl. peak shaving / imbalance):');
 console.table(systems);

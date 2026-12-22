@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-12-22T11:49:00.369Z",
+  "scope_note": "Regionale netbeheerders (Enexis, Liander, Stedin, Coteq, Rendo, Westland), exclusief TenneT HS.",
+  "history_snapshots_count": 1,
+  "weekly": {
+    "baseline_date": null,
+    "current_date": "2026-12-22",
+    "has_baseline": false,
+    "delta_afname_verzoeken": 0,
+    "delta_afname_mw": 0,
+    "delta_invoeding_verzoeken": 0,
+    "delta_invoeding_mw": 0,
+    "status_flips_count": 0,
+    "new_red_afname_count": 0,
+    "status_flips": [],
+    "top_mw_increases": []
+  },
+  "rolling_30d": {
+    "baseline_date": null,
+    "current_date": "2026-12-22",
+    "has_baseline": false,
+    "delta_afname_verzoeken": 0,
+    "delta_afname_mw": 0,
+    "delta_invoeding_verzoeken": 0,
+    "delta_invoeding_mw": 0,
+    "status_flips_count": 0,
+    "new_red_afname_count": 0,
+    "status_flips": [],
+    "top_mw_increases": []
+  }
+}
