@@ -186,6 +186,36 @@ function toCsv(rows) {
   );
 }
 
+function statusSeverity(status) {
+  return { onbekend: 0, beschikbaar: 1, geel: 2, oranje: 3, rood: 4 }[status] ?? 0;
+}
+
+function deduplicateSubstations(rawRows) {
+  // ArcGIS Capaciteitskaart stores multiple map polygons per voedingsgebied_id.
+  // Deduplicate by (dso, voedingsgebied_id) so waitlists and MW are never double-counted.
+  const byKey = new Map();
+  for (const r of rawRows) {
+    const key = `${r.dso}::${r.voedingsgebied_id}`;
+    const existing = byKey.get(key);
+    if (!existing) {
+      byKey.set(key, { ...r, polygon_count: 1 });
+      continue;
+    }
+    existing.polygon_count += 1;
+    if (statusSeverity(r.afname_status) > statusSeverity(existing.afname_status)) {
+      existing.afname_status = r.afname_status;
+    }
+    if (statusSeverity(r.opwek_status) > statusSeverity(existing.opwek_status)) {
+      existing.opwek_status = r.opwek_status;
+    }
+    existing.wachtrij_afname_verzoeken = Math.max(existing.wachtrij_afname_verzoeken, r.wachtrij_afname_verzoeken);
+    existing.wachtrij_afname_mw = Math.max(existing.wachtrij_afname_mw, r.wachtrij_afname_mw);
+    existing.wachtrij_invoeding_verzoeken = Math.max(existing.wachtrij_invoeding_verzoeken, r.wachtrij_invoeding_verzoeken);
+    existing.wachtrij_invoeding_mw = Math.max(existing.wachtrij_invoeding_mw, r.wachtrij_invoeding_mw);
+  }
+  return [...byKey.values()].sort((a, b) => b.wachtrij_afname_mw - a.wachtrij_afname_mw);
+}
+
 const dataDir = path.resolve('data');
 fs.mkdirSync(dataDir, { recursive: true });
 
@@ -200,7 +230,8 @@ if (fs.existsSync(latestJsonPath)) {
 }
 
 const snapshotDate = new Date().toISOString().slice(0, 10);
-const substations = await fetchAllSubstations();
+const rawFeatures = await fetchAllSubstations();
+const substations = deduplicateSubstations(rawFeatures);
 const dsoSummary = summarizeByDso(substations);
 
 const topCongested = [...substations]
@@ -212,8 +243,9 @@ fs.writeFileSync(
   JSON.stringify(
     {
       fetched_at: new Date().toISOString(),
-      source: 'Netbeheer Nederland Capaciteitskaart (ArcGIS FeatureServer v2)',
+      source: 'Netbeheer Nederland Capaciteitskaart (ArcGIS FeatureServer v2, deduplicated per voedingsgebied_id)',
       reference_url: 'https://gridopslag.nl/netcongestie-monitor',
+      raw_polygon_rows: rawFeatures.length,
       total_substations: substations.length,
       dso_summary: dsoSummary,
       top_15_afname_waitlist_mw: topCongested,
@@ -228,7 +260,7 @@ fs.writeFileSync(
 fs.writeFileSync(path.join(dataDir, 'substations-latest.csv'), toCsv(substations), 'utf8');
 fs.writeFileSync(
   path.join(dataDir, 'dso-summary.json'),
-  JSON.stringify({ fetched_at: new Date().toISOString(), dso_summary: dsoSummary }, null, 2) + '\n',
+  JSON.stringify({ fetched_at: new Date().toISOString(), raw_polygon_rows: rawFeatures.length, total_substations: substations.length, dso_summary: dsoSummary }, null, 2) + '\n',
   'utf8'
 );
 
@@ -239,5 +271,5 @@ const existingChangelog = fs.existsSync(changelogPath)
   : '';
 fs.writeFileSync(changelogPath, `# Netcongestie Weekly Changelog\n\n${diffBlock}\n${existingChangelog.trim()}\n`, 'utf8');
 
-console.log(`Fetched ${substations.length} live Dutch substations from Netbeheer Nederland.`);
+console.log(`Fetched ${rawFeatures.length} ArcGIS polygons -> deduplicated to ${substations.length} unique Dutch substations.`);
 console.table(dsoSummary);

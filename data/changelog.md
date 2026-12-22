@@ -2,8 +2,7 @@
 
 ## 2026-12-22 (Initial Live Snapshot)
 
-- Substations captured: **1086**
-- Total afname waitlist: **52,182 requests** (19688.8 MW)
-- Total teruglevering waitlist: **24,278 requests** (17856.9 MW)
-
+- Substations captured: **567**
+- Total afname waitlist: **21,800 requests** (7893.3 MW)
+- Total teruglevering waitlist: **8,542 requests** (6249.9 MW)
 

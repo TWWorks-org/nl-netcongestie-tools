@@ -7,8 +7,8 @@ Maintained by [Gridopslag.nl](https://gridopslag.nl) (TW Works).
 ## What this repo gives you (real live data, zero API keys)
 
 1. **Live Netbeheer Nederland Substation & Waitlist Tracker (`scripts/fetch-netbeheer-live.mjs`)**
-   - Pulls all **1,086 live Dutch substations (voedingsgebieden)** directly from the official Netbeheer Nederland / Esri NL ArcGIS REST FeatureServer (`Capaciteitskaart_elektriciteitsnet_v2_afname`).
-   - Decodes the official congestion status codes (`0` beschikbaar, `1` geel, `2` oranje, `3` rood), exports clean [CSV](data/substations-latest.csv) + [JSON](data/substations-latest.json) + [per-DSO totals](data/dso-summary.json), and maintains a weekly historical diff in [data/changelog.md](data/changelog.md) (tracking which substations flip status or grow their MW waitlist).
+   - Pulls all 1,086 raw map polygons directly from the official Netbeheer Nederland / Esri NL ArcGIS REST FeatureServer (`Capaciteitskaart_elektriciteitsnet_v2_afname`) and **deduplicates by `(RNB, voedingsgebied_id)` into 567 unique Dutch substations** so multi-polygon areas are never double-counted.
+   - Decodes the official congestion status codes (`0` beschikbaar, `1` geel, `2` oranje, `3` rood), exports clean [CSV](data/substations-latest.csv) + [JSON](data/substations-latest.json) + [per-DSO totals](data/dso-summary.json), and maintains a weekly historical diff in [data/changelog.md](data/changelog.md).
 2. **365-Day Dutch Hourly EPEX Spot Battery Backtester (`scripts/backtest-bess-epex.mjs`)**
    - Fetches **8,759 real hourly Dutch wholesale electricity prices** (excl. BTW) from the live EnergyZero NL API.
    - Counts exact negative-price hours, computes daily spreads, and simulates realistic 1-cycle/day commercial BESS arbitrage (88% round-trip efficiency, 90% DoD) combined with 2026 RVO EIA (40%, codes `251118`/`260101`) + Belastingdienst KIA (28%).
@@ -20,16 +20,17 @@ Maintained by [Gridopslag.nl](https://gridopslag.nl) (TW Works).
 
 ## Latest Live Snapshot (2026-12-22)
 
-### Dutch DSO Congestion & Waitlists (1,086 substations)
+### Dutch DSO Congestion & Waitlists (567 unique substations, deduplicated from 1,086 ArcGIS polygons)
 
-| Netbeheerder (DSO) | Substations | Afname Code Rood | Afname Waitlist Requests | Afname Waitlist (MW) | Teruglevering Waitlist (MW) |
+| Netbeheerder (DSO) | Unique Substations | Afname Code Rood | Afname Waitlist Requests | Afname Waitlist (MW) | Teruglevering Waitlist (MW) |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| **Enexis** | 340 | 136 | 24,711 | 10,827.2 MW | 11,369.3 MW |
-| **Liander** | 483 | 318 | 15,555 | 7,013.0 MW | 4,829.4 MW |
-| **Stedin** | 234 | 71 | 10,893 | 1,568.5 MW | 378.1 MW |
-| **Coteq, Enexis** | 20 | 7 | 843 | 161.1 MW | 759.8 MW |
-| **Enexis, Rendo** | 6 | 3 | 180 | 118.9 MW | 312.3 MW |
-| **Westland** | 3 | 0 | 0 | 0.0 MW | 208.0 MW |
+| **Enexis** | 113 | 95 | 7,688 | 3,357.0 MW | 3,592.4 MW |
+| **Liander** | 241 | 223 | 6,407 | 3,276.1 MW | 2,075.1 MW |
+| **Stedin** | 205 | 44 | 7,476 | 1,176.8 MW | 249.6 MW |
+| **Enexis, Rendo** | 2 | 2 | 68 | 50.7 MW | 82.6 MW |
+| **Coteq, Enexis** | 4 | 4 | 161 | 32.6 MW | 146.3 MW |
+| **Westland** | 2 | 0 | 0 | 0.0 MW | 104.0 MW |
+| **Total (regional DSOs)** | **567** | **368** | **21,800** | **7,893.2 MW** | **6,250.0 MW** |
 
 ### 365-Day Dutch EPEX Spot Battery Arbitrage (excl. peak shaving / imbalance)
 
