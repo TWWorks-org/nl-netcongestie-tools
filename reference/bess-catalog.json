@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "verified_at": "2026-12-22",
+  "verified_at": "2026-12-27",
   "valid_until": "2027-03-31",
   "review_cadence": "quarterly",
   "source_note": "Indicatieve Nederlandse B2B turnkey-bandbreedtes excl. btw (hardware + omvormer/EMS + standaard installatie, excl. zware civiele/trafo-aanpassing).",
@@ -149,13 +149,13 @@
     }
   ],
   "hardware_sku_index": {
-    "observed_at": "2026-12-22",
+    "observed_at": "2026-12-27",
     "observed_skus": 5,
-    "history_snapshots_count": 1,
-    "median_eur_per_kwh_excl_btw": 309.53,
+    "history_snapshots_count": 2,
+    "median_eur_per_kwh_excl_btw": 306.85,
     "min_eur_per_kwh_excl_btw": 229.44,
     "max_eur_per_kwh_excl_btw": 319.44,
-    "wow_pct": 0,
+    "wow_pct": -0.87,
     "rolling_30d_pct": null,
     "rolling_90d_pct": null
   }

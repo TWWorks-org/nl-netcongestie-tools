@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T11:49:02.094Z",
+  "generated_at": "2026-12-27T14:18:49.280Z",
   "fiscal_year": 2026,
   "fiscal_status": "verified",
   "source": "EnergyZero NL Hourly EPEX Spot API (excl. BTW)",
@@ -15,16 +15,16 @@
   "market_summary": {
     "methodology": "chronological_intraday_1cycle_0.5C",
     "days_analyzed": 365,
-    "hours_analyzed": 8759,
+    "hours_analyzed": 8760,
     "negative_price_hours": 415,
-    "avg_price_eur_kwh": 0.1303,
+    "avg_price_eur_kwh": 0.1306,
     "min_price_eur_kwh": -0.4984,
     "max_price_eur_kwh": 0.901,
-    "profitable_cycle_days": 365,
-    "avg_net_spread_eur_kwh": 0.1352,
-    "annualized_epex_only_eur_per_usable_kwh": 49.36,
-    "multi_cycle_soc_upper_bound_eur_per_usable_kwh": 56.33,
-    "multi_cycle_equivalent_full_cycles": 609.5
+    "profitable_cycle_days": 364,
+    "avg_net_spread_eur_kwh": 0.136,
+    "annualized_epex_only_eur_per_usable_kwh": 49.5,
+    "multi_cycle_soc_upper_bound_eur_per_usable_kwh": 56.46,
+    "multi_cycle_equivalent_full_cycles": 607.5
   },
   "systems": [
     {
@@ -33,8 +33,8 @@
       "eia_code": "251118",
       "investment_eur": 16500,
       "net_investment_after_eia_kia_eur": 14368,
-      "annual_epex_arbitrage_only_eur": 2221,
-      "epex_only_payback_years": 6.5
+      "annual_epex_arbitrage_only_eur": 2228,
+      "epex_only_payback_years": 6.4
     },
     {
       "kwh": 100,
@@ -42,7 +42,7 @@
       "eia_code": "251118",
       "investment_eur": 31000,
       "net_investment_after_eia_kia_eur": 26995,
-      "annual_epex_arbitrage_only_eur": 4442,
+      "annual_epex_arbitrage_only_eur": 4455,
       "epex_only_payback_years": 6.1
     },
     {
@@ -51,7 +51,7 @@
       "eia_code": "251118",
       "investment_eur": 65000,
       "net_investment_after_eia_kia_eur": 56602,
-      "annual_epex_arbitrage_only_eur": 11106,
+      "annual_epex_arbitrage_only_eur": 11138,
       "epex_only_payback_years": 5.1
     },
     {
@@ -60,7 +60,7 @@
       "eia_code": "260101",
       "investment_eur": 125000,
       "net_investment_after_eia_kia_eur": 111686,
-      "annual_epex_arbitrage_only_eur": 22212,
+      "annual_epex_arbitrage_only_eur": 22275,
       "epex_only_payback_years": 5
     }
   ]
