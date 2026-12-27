@@ -21,8 +21,12 @@ jobs:
           node-version: '22'
 
       - name: Ping Healthchecks start (optional)
-        if: ${{ secrets.HEALTHCHECKS_PING_URL != '' }}
-        run: curl -fsS -m 10 --retry 3 "${{ secrets.HEALTHCHECKS_PING_URL }}/start" > /dev/null || true
+        env:
+          HEALTHCHECKS_PING_URL: ${{ secrets.HEALTHCHECKS_PING_URL }}
+        run: |
+          if [ -n "$HEALTHCHECKS_PING_URL" ]; then
+            curl -fsS -m 10 --retry 3 "${HEALTHCHECKS_PING_URL}/start" > /dev/null || true
+          fi
 
       - name: Fetch live Netbeheer Nederland substations, SCD Type 2 archive & delta
         run: node scripts/fetch-netbeheer-live.mjs
@@ -46,9 +50,19 @@ jobs:
           fi
 
       - name: Ping Healthchecks success (optional)
-        if: ${{ success() && secrets.HEALTHCHECKS_PING_URL != '' }}
-        run: curl -fsS -m 10 --retry 3 "${{ secrets.HEALTHCHECKS_PING_URL }}" > /dev/null
+        if: ${{ success() }}
+        env:
+          HEALTHCHECKS_PING_URL: ${{ secrets.HEALTHCHECKS_PING_URL }}
+        run: |
+          if [ -n "$HEALTHCHECKS_PING_URL" ]; then
+            curl -fsS -m 10 --retry 3 "${HEALTHCHECKS_PING_URL}" > /dev/null
+          fi
 
       - name: Ping Healthchecks failure (optional)
-        if: ${{ failure() && secrets.HEALTHCHECKS_PING_URL != '' }}
-        run: curl -fsS -m 10 --retry 3 "${{ secrets.HEALTHCHECKS_PING_URL }}/fail" > /dev/null || true
+        if: ${{ failure() }}
+        env:
+          HEALTHCHECKS_PING_URL: ${{ secrets.HEALTHCHECKS_PING_URL }}
+        run: |
+          if [ -n "$HEALTHCHECKS_PING_URL" ]; then
+            curl -fsS -m 10 --retry 3 "${HEALTHCHECKS_PING_URL}/fail" > /dev/null || true
+          fi
