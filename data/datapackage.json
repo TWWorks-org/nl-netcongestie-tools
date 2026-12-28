@@ -3,8 +3,8 @@
   "name": "nl-netcongestie-open-data",
   "title": "Netherlands Grid Congestion & BESS Arbitrage Open Dataset (Gridopslag.nl)",
   "description": "Weekly deduplicated regional DSO substation waitlists from Netbeheer Nederland Capaciteitskaart (excl. TenneT HS) plus 365-day chronological NL EPEX Spot BESS backtest.",
-  "version": "2026-12-27",
-  "created": "2026-12-27T14:18:46.054Z",
+  "version": "2026-12-28",
+  "created": "2026-12-28T15:50:22.488Z",
   "homepage": "https://gridopslag.nl/netcongestie-monitor",
   "licenses": [
     {

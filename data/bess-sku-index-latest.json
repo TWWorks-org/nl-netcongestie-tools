@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "observed_at": "2026-12-27",
+  "observed_at": "2026-12-28",
   "methodology": "NL HV LFP hardware-only SKU index (excl. 21% BTW, excl. inverter/EMS/installation), extracted from public JSON-LD Product offers.",
-  "history_snapshots_count": 2,
+  "history_snapshots_count": 3,
   "summary": {
     "observed_skus": 5,
     "tracked_skus": 5,
     "median_eur_per_kwh_excl_btw": 306.85,
     "min_eur_per_kwh_excl_btw": 229.44,
     "max_eur_per_kwh_excl_btw": 319.44,
-    "previous_median_eur_per_kwh_excl_btw": 309.53,
-    "wow_pct": -0.87,
+    "previous_median_eur_per_kwh_excl_btw": 306.85,
+    "wow_pct": 0,
     "rolling_30d": {
       "has_baseline": false,
       "baseline_date": null,
@@ -37,7 +37,7 @@
       "price_excl_btw_eur": 6775.17,
       "eur_per_kwh_excl_btw": 306.85,
       "url": "https://www.solar-outlet.nl/byd-battery-box-hvm-2208-kwh.html",
-      "observed_at": "2026-12-27"
+      "observed_at": "2026-12-28"
     },
     {
       "id": "byd-hvm-1932",
@@ -49,7 +49,7 @@
       "price_excl_btw_eur": 5609.88,
       "eur_per_kwh_excl_btw": 290.37,
       "url": "https://www.solar-outlet.nl/byd-battery-box-hvm-1932-kwh.html",
-      "observed_at": "2026-12-27"
+      "observed_at": "2026-12-28"
     },
     {
       "id": "byd-hvm-1656",
@@ -61,7 +61,7 @@
       "price_excl_btw_eur": 5185.08,
       "eur_per_kwh_excl_btw": 313.11,
       "url": "https://www.solar-outlet.nl/byd-battery-box-hvm-1656-kwh.html",
-      "observed_at": "2026-12-27"
+      "observed_at": "2026-12-28"
     },
     {
       "id": "byd-hvb-1180",
@@ -73,7 +73,7 @@
       "price_excl_btw_eur": 3769.38,
       "eur_per_kwh_excl_btw": 319.44,
       "url": "https://www.solar-outlet.nl/byd-battery-box-hvb-118-kwh-hoogspanningsbatterij.html",
-      "observed_at": "2026-12-27"
+      "observed_at": "2026-12-28"
     },
     {
       "id": "pylontech-force-h2-1421",
@@ -85,7 +85,7 @@
       "price_excl_btw_eur": 3260.29,
       "eur_per_kwh_excl_btw": 229.44,
       "url": "https://www.solar-outlet.nl/pylontech-force-h2-1421-kwh-thuisbatterij-hoogspan.html",
-      "observed_at": "2026-12-27"
+      "observed_at": "2026-12-28"
     }
   ],
   "errors": []

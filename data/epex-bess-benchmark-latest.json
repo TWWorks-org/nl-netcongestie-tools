@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T14:18:49.280Z",
+  "generated_at": "2026-12-28T15:50:25.427Z",
   "fiscal_year": 2026,
   "fiscal_status": "verified",
   "source": "EnergyZero NL Hourly EPEX Spot API (excl. BTW)",
@@ -21,9 +21,9 @@
     "min_price_eur_kwh": -0.4984,
     "max_price_eur_kwh": 0.901,
     "profitable_cycle_days": 364,
-    "avg_net_spread_eur_kwh": 0.136,
-    "annualized_epex_only_eur_per_usable_kwh": 49.5,
-    "multi_cycle_soc_upper_bound_eur_per_usable_kwh": 56.46,
+    "avg_net_spread_eur_kwh": 0.1363,
+    "annualized_epex_only_eur_per_usable_kwh": 49.63,
+    "multi_cycle_soc_upper_bound_eur_per_usable_kwh": 56.6,
     "multi_cycle_equivalent_full_cycles": 607.5
   },
   "systems": [
@@ -33,7 +33,7 @@
       "eia_code": "251118",
       "investment_eur": 16500,
       "net_investment_after_eia_kia_eur": 14368,
-      "annual_epex_arbitrage_only_eur": 2228,
+      "annual_epex_arbitrage_only_eur": 2233,
       "epex_only_payback_years": 6.4
     },
     {
@@ -42,8 +42,8 @@
       "eia_code": "251118",
       "investment_eur": 31000,
       "net_investment_after_eia_kia_eur": 26995,
-      "annual_epex_arbitrage_only_eur": 4455,
-      "epex_only_payback_years": 6.1
+      "annual_epex_arbitrage_only_eur": 4467,
+      "epex_only_payback_years": 6
     },
     {
       "kwh": 250,
@@ -51,7 +51,7 @@
       "eia_code": "251118",
       "investment_eur": 65000,
       "net_investment_after_eia_kia_eur": 56602,
-      "annual_epex_arbitrage_only_eur": 11138,
+      "annual_epex_arbitrage_only_eur": 11167,
       "epex_only_payback_years": 5.1
     },
     {
@@ -60,7 +60,7 @@
       "eia_code": "260101",
       "investment_eur": 125000,
       "net_investment_after_eia_kia_eur": 111686,
-      "annual_epex_arbitrage_only_eur": 22275,
+      "annual_epex_arbitrage_only_eur": 22334,
       "epex_only_payback_years": 5
     }
   ]
